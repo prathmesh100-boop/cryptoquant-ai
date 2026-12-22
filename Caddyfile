@@ -1,0 +1,5 @@
+{$CQ_DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy api:8000
+}

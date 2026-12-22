@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html:not(.dark) { color-scheme: light; }
+body { font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+
+@layer components {
+  .panel { @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-ink-600/60 dark:bg-ink-800; }
+  .panel-title { @apply text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-sky-500 hover:text-sky-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-ink-600 dark:bg-ink-700 dark:text-slate-200 dark:hover:text-sky-400; }
+  .btn-danger { @apply border-red-600 bg-red-600 text-white hover:border-red-500 hover:bg-red-500 hover:text-white dark:border-red-600 dark:bg-red-600 dark:text-white dark:hover:text-white; }
+  .chip { @apply rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-ink-700; }
+  .chip-on { @apply bg-sky-500/15 text-sky-600 dark:text-sky-400; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide; }
+  .input { @apply rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-sky-500 dark:border-ink-600 dark:bg-ink-900; }
+  th { @apply whitespace-nowrap px-3 py-2 text-left text-xs font-medium text-slate-500 dark:text-slate-400; }
+  td { @apply whitespace-nowrap px-3 py-2 text-sm; }
+}
+
+@keyframes flashUp { from { background: rgba(38,194,129,.35); } to { background: transparent; } }
+@keyframes flashDown { from { background: rgba(239,83,80,.35); } to { background: transparent; } }
+.flash-up { animation: flashUp .6s ease-out; }
+.flash-down { animation: flashDown .6s ease-out; }

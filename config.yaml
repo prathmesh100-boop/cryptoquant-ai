@@ -1,0 +1,72 @@
+# ============ CryptoQuant platform configuration (non-secret) ============
+# Secrets and deployment settings live in the environment (.env): see .env.example.
+# Per-user settings (mode, symbols, risk, exchange keys) live in the database.
+
+symbols: [BTCUSD, ETHUSD, SOLUSD]   # symbol UNIVERSE users can pick from (confirm with `main check`)
+trade_timeframe: 15m                # the timeframe every bot trades
+timeframes: [5m, 15m, 1h, 4h]       # timeframes downloaded for backtesting
+history_days: 365
+poll_seconds: 10
+max_signal_age_seconds: 150         # ignore signals older than this (e.g. after a restart)
+manual_exit_cooldown_seconds: 900   # block same-symbol/same-side entries after a manual exit (0 disables)
+
+# Public market data source used by PAPER bots (no keys needed). LIVE bots use their own account's exchange feed.
+data_region: india
+data_env: live
+
+# Defaults applied to NEW users. Users can change them within `limits`.
+paper_equity: 10000
+live_capital_cap: 0
+
+risk:                          # defaults for new users
+  risk_per_trade: 0.01         # 1% of equity risked per trade (to the stop)
+  leverage: 3
+  maint_margin: 0.005          # platform-owned
+  max_open_positions: 2
+  max_same_direction: 2        # crypto is correlated; this caps same-side exposure
+  daily_loss_limit: 0.03       # stop opening trades after losing 3% in a UTC day
+  max_drawdown_halt: 0.15      # flatten everything and halt at 15% drawdown from peak
+  trailing: false              # platform-owned: NOT backtested, keep off
+  trail_after_r: 1.0
+  trail_atr_mult: 2.0
+
+# Hard bounds on user-editable values [min, max]. Enforced server-side on every change.
+limits:
+  risk_per_trade: [0.001, 0.02]
+  leverage: [1, 10]
+  max_open_positions: [1, 5]
+  max_same_direction: [1, 5]
+  daily_loss_limit: [0.005, 0.10]
+  max_drawdown_halt: [0.05, 0.30]
+  paper_equity: [100, 10000000]
+  live_capital_cap: [10, 1000000]
+
+# Paper -> REAL-MONEY promotion gate (does not apply to exchange testnet). Set to 0/false to disable.
+promotion:
+  min_trades: 10
+  min_days: 7
+  min_profit_factor: 0.0
+  require_positive_pnl: false
+
+strategy:                      # platform-owned, identical for every user. See STRATEGY.md
+  adx_min: 20
+  atr_stop_mult: 2.0
+  rr: 2.0
+  use_rsi: false
+  use_volume: false
+  use_vwap: false
+  use_htf: false
+  use_sweep: false
+  use_funding: false           # not supported in live (no funding feed); ignored
+
+backtest:                      # costs only (risk settings come from `risk:` above)
+  initial_equity: 10000
+  taker_fee: 0.0005            # PLACEHOLDERS: set to your actual Delta fee tier
+  maker_fee: 0.0002
+  slippage_bps: 2
+  funding_per_8h: 0.0001
+
+wf_grid:                       # walk-forward search space. Keep SMALL to limit overfitting
+  adx_min: [15, 20, 25]
+  atr_stop_mult: [1.5, 2.0, 3.0]
+  rr: [1.5, 2.0, 3.0]

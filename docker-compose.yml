@@ -1,0 +1,43 @@
+# docker compose up -d --build
+# Scale bots out with:  docker compose up -d --scale worker=3   (workers share users through DB leases)
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: cryptoquant
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U cq"], interval: 5s, retries: 10}
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://cq:${POSTGRES_PASSWORD}@db:5432/cryptoquant
+      API_HOST: 0.0.0.0
+      TRUST_PROXY: "true"
+    depends_on: {db: {condition: service_healthy}}
+    expose: ["8000"]
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "cryptoquant.main", "run"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://cq:${POSTGRES_PASSWORD}@db:5432/cryptoquant
+    depends_on: {db: {condition: service_healthy}}
+    stop_grace_period: 40s
+
+  proxy:                       # automatic HTTPS. Set CQ_DOMAIN in .env (DNS must point at this host)
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: {CQ_DOMAIN: "${CQ_DOMAIN:-localhost}"}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [api]
+
+volumes: {pgdata: {}, caddy: {}}
